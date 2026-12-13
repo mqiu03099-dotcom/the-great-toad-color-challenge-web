@@ -3,7 +3,7 @@
 > 记录「奶蛙颜色大挑战」的三套环境、上线步骤和当前上线状态。改环境或改发布流程时请同步更新这里。
 > 本文件放在后端仓库 `web/` 里：发布动作都在这个仓库执行，手册跟着代码走，clone 后端就带得上。
 > **本文件和 `web/AGENTS.md` 都要提交进 Git**，否则换机器或清理工作区时会跟着丢。
-> 最后更新：2026-10-19
+> 最后更新：2026-12-13
 
 ## 一、三套环境
 
@@ -196,6 +196,8 @@ node tools/preflight.mjs --db   # 额外只读核对线上/测试库结构（约
 
 | 2026-11-03 18:35 | 测试 | 回退误部署的贪吃蛙榜单后端：本地 `worker/api.js`、`db/schema.sql` 与迁移先恢复 `HEAD`，重发干净 staging 并删除测试库 `snake_players`、`snake_score_stats` | `node tools/preflight.mjs --db`；`npx wrangler deploy --env staging`；`npx wrangler d1 execute milk-frog-staging --remote --command "DROP TABLE IF EXISTS snake_players; DROP TABLE IF EXISTS snake_score_stats;"` | 预检线上/测试库七项结构全 `OK`、待办为空；staging version `583a3764-b8a3-427f-9f39-9e072c3bb70b`；清理前复核 `snake_players=0`、`snake_score_stats=1`，清理后 `snake%` 表查询结果为空；`/api/user` 401、`/api/leaderboard?limit=2` 200、`/api/snake/leaderboard` 404、`/api/stats` 404；线上未部署、未改 D1 |
 | 2026-11-17 20:06 | 线上 | 重新部署 Worker（工作区干净、无新迁移，静态资源与代码均无变化；未改 D1） | `node tools/preflight.mjs --db`；`npx wrangler deploy`（不带 `--env`） | 预检线上/测试库七项结构全 `OK`、待办为空；752 个资源、`No updated asset files to upload`、bundle 13.93 KiB / gzip 3.70 KiB；线上 version `553328af-242e-48a7-b42e-2687ce4d033b`（Cloudflare 记录 2026-11-17T12:06:36Z）；`/` 200、`/json/home-buttons.json` 200、`/api/user` 401、`/api/leaderboard?limit=2` 200（30 条，首名 60444）、`/api/stats` 404；未改 D1 |
+| 2026-12-13 14:29 | 测试 | 推荐小程序新增“奶蛙极速滑雪”（AppID `wxafd3b77d7e33b609`，小游戏入口 `path` 为空，新增 logo `/images/milk-frog-ski.png`） | `node tools/preflight.mjs --db`；`npx wrangler deploy --env staging` | 预检线上/测试库七项结构全 `OK`、无新增迁移；上传 2 个静态资源 `/json/related-mini-programs.json`、`/images/milk-frog-ski.png`；staging version `dfcafdba-7872-4892-9393-d362a51450c9`（回退点 `583a3764-b8a3-427f-9f39-9e072c3bb70b`）；JSON 200 且含“奶蛙极速滑雪”（5 条配置、`path` 为空）；logo 200 `image/png`、1,627,969 字节；`/` 200、`/api/user` 401、`/api/leaderboard?limit=2` 200；未改 D1 |
+| 2026-12-13 14:31 | 线上 | 同步推荐小程序新增“奶蛙极速滑雪”（只改静态 JSON 与 logo，未改 Worker 代码或 D1） | `node tools/preflight.mjs --db`；`npx wrangler deploy`（不带 `--env`） | 预检线上/测试库七项结构全 `OK`、无新增迁移；上传 2 个静态资源 `/json/related-mini-programs.json`、`/images/milk-frog-ski.png`；线上 version `1a475bf9-917f-4ae4-83f9-c240818af896`（回退点 `553328af-242e-48a7-b42e-2687ce4d033b`）；JSON 200 且含“奶蛙极速滑雪”（5 条配置、`path` 为空）；logo 200 `image/png`、1,627,969 字节；`/` 200、`/api/user` 401、`/api/leaderboard?limit=2` 200、`/DEPLOY.md` 404；未改 D1 |
 
 ## 十二、隔久了怎么恢复上下文
 

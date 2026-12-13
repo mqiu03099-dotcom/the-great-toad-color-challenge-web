@@ -30,6 +30,14 @@
     "name": "奶蛙大笑",
     "path": "pages/index/index",
     "rotation": 180
+  },
+  {
+    "appId": "wxafd3b77d7e33b609",
+    "description": "极速滑雪，躲避雪崩冲过终点",
+    "image": "https://milkyfrog.toolsbox.vip/images/milk-frog-ski.png",
+    "name": "奶蛙极速滑雪",
+    "path": "",
+    "rotation": 0
   }
 ]
 
